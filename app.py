@@ -1,13 +1,16 @@
 import os
 import secrets
 import hashlib
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 from datetime import date, datetime, time
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Header
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import Date, Integer, String, Text, Time, and_, create_engine, select
+from sqlalchemy import Date, Integer, String, Text, Time, and_, create_engine, select, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./bookings.db")
@@ -30,6 +33,7 @@ class Booking(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     full_name: Mapped[str] = mapped_column(String(200))
     department: Mapped[str] = mapped_column(String(200), default="")
+    work_format: Mapped[str] = mapped_column(String(80), default="", server_default="")
     contact: Mapped[str] = mapped_column(String(200), default="")
     booking_date: Mapped[date] = mapped_column(Date, index=True)
     start_time: Mapped[time] = mapped_column(Time)
@@ -44,11 +48,16 @@ class BookingAccess(Base):
     token_hash: Mapped[str] = mapped_column(String(64))
 
 Base.metadata.create_all(engine)
+# Preserve existing bookings when upgrading the database.
+with engine.begin() as connection:
+    if "work_format" not in {c["name"] for c in inspect(connection).get_columns("bookings")}:
+        connection.execute(text("ALTER TABLE bookings ADD COLUMN work_format VARCHAR(80) NOT NULL DEFAULT ''"))
 app = FastAPI(title="Confotec NR500 Booking")
 
 class BookingIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=200)
     department: str = Field(default="", max_length=200)
+    work_format: str = Field(default="", max_length=80)
     contact: str = Field(default="", max_length=200)
     booking_date: date
     start_time: str
@@ -57,8 +66,10 @@ class BookingIn(BaseModel):
     comment: str = Field(default="", max_length=2000)
 
 def validate_required_fields(payload: BookingIn):
-    if len(payload.full_name.strip()) < 2 or not payload.department.strip():
-        raise HTTPException(status_code=400, detail="Заполните поля со * 🥺: ФИО и подразделение")
+    if len(payload.full_name.strip()) < 2 or not payload.department.strip() or not payload.contact.strip():
+        raise HTTPException(status_code=400, detail="Заполните поля со * 🥺: оператор, подразделение и контакт")
+    if payload.work_format not in {"Грант", "Договор", "Государственное задание"}:
+        raise HTTPException(status_code=400, detail="Выберите формат работ * 🥺")
 
 def parse_time(value: str) -> time:
     try:
@@ -72,6 +83,7 @@ def serialize(b: Booking):
         "full_name": b.full_name,
         "department": b.department,
         "contact": b.contact,
+        "work_format": b.work_format,
         "booking_date": b.booking_date.isoformat(),
         "start_time": b.start_time.strftime("%H:%M"),
         "end_time": b.end_time.strftime("%H:%M"),
@@ -132,6 +144,7 @@ def create_booking(payload: BookingIn):
             full_name=payload.full_name.strip(),
             department=payload.department.strip(),
             contact=payload.contact.strip(),
+            work_format=payload.work_format,
             booking_date=payload.booking_date,
             start_time=start,
             end_time=end,
@@ -201,10 +214,48 @@ def update_booking(booking_id: int, payload: BookingIn,
             Booking.start_time < end, Booking.end_time > start))
         if conflict:
             raise HTTPException(status_code=409, detail="Это время уже занято")
-        for field in ("full_name", "department", "contact", "sample_info", "comment"):
+        for field in ("full_name", "department", "contact", "work_format", "sample_info", "comment"):
             setattr(booking, field, getattr(payload, field).strip())
         booking.booking_date = payload.booking_date
         booking.start_time, booking.end_time = start, end
         db.commit()
         db.refresh(booking)
         return serialize(booking)
+
+
+@app.get("/api/export.xlsx")
+def export_bookings(x_admin_password: Optional[str] = Header(default=None)):
+    verify_admin(x_admin_password)
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Все записи"
+    sheet.append(["ID", "Дата измерений", "Начало", "Окончание", "Оператор / ФИО",
+                  "Подразделение / лаборатория", "Контакт", "Формат работ",
+                  "Информация об образцах", "Комментарий", "Дата создания записи"])
+    with SessionLocal() as db:
+        for b in db.scalars(select(Booking).order_by(Booking.booking_date, Booking.start_time, Booking.id)):
+            sheet.append([b.id, b.booking_date, b.start_time, b.end_time, b.full_name,
+                          b.department, b.contact, b.work_format, b.sample_info, b.comment, b.created_at])
+            # User-entered text must remain literal, never an Excel formula.
+            for cell in sheet[sheet.max_row]:
+                if isinstance(cell.value, str):
+                    cell.data_type = "s"
+                cell.alignment = Alignment(vertical="top", wrap_text=True)
+            sheet.cell(sheet.max_row, 2).number_format = "DD.MM.YYYY"
+            for col in (3, 4):
+                sheet.cell(sheet.max_row, col).number_format = "HH:MM"
+    for cell in sheet[1]:
+        cell.font = Font(bold=True, color="40335C")
+        cell.fill = PatternFill("solid", fgColor="EAE3F5")
+        cell.alignment = Alignment(wrap_text=True, vertical="center")
+    for col, width in zip("ABCDEFGHIJK", [9, 18, 12, 12, 36, 55, 30, 26, 45, 50, 25]):
+        sheet.column_dimensions[col].width = width
+    sheet.row_dimensions[1].height = 32
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
+    output = BytesIO()
+    workbook.save(output)
+    return Response(content=output.getvalue(),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": 'attachment; filename="raman-bookings.xlsx"',
+                             "Cache-Control": "no-store"})
