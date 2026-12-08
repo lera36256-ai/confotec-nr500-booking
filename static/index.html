@@ -75,7 +75,7 @@ body{min-height:100vh}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .danger{border:1px solid #f0c6cd;background:white;color:var(--danger);border-radius:9px;padding:7px 10px;font-weight:800;cursor:pointer}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(9,17,41,.42);backdrop-filter:blur(3px)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}.close{font-size:24px;border:0;background:transparent;cursor:pointer}.modal-body{padding:20px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:12px;font-weight:800;color:#59647b}input,textarea{font:inherit;border:1px solid #d7ddea;border-radius:10px;padding:11px;background:#fff}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.error{background:#fff0f0;color:#a51d1d;border:1px solid #fac7c7;border-radius:10px;padding:10px;margin-bottom:12px;display:none}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}.close{font-size:24px;border:0;background:transparent;cursor:pointer}.modal-body{padding:20px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:12px;font-weight:800;color:#59647b}input,textarea,select{font:inherit;border:1px solid #d7ddea;border-radius:10px;padding:11px;background:#fff}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.error{background:#fff0f0;color:#a51d1d;border:1px solid #fac7c7;border-radius:10px;padding:10px;margin-bottom:12px;display:none}
 @media(max-width:1100px){.shell{grid-template-columns:1fr}.sidebar{display:none}.hero-grid{grid-template-columns:1fr}.raman{font-size:86px}.hero{min-height:420px}}
 @media(max-width:760px){.main{padding:16px}.topbar{align-items:flex-start;gap:10px;flex-direction:column}.weekdays{display:none}.week{grid-template-columns:1fr}.day.muted{display:none}.day{min-height:78px;border-right:0}.hero{padding:22px}.raman{font-size:66px;letter-spacing:-4px}.orb,.orbit{opacity:.5}table{display:block;overflow-x:auto}}
 
@@ -172,7 +172,7 @@ body.records-view .hero-grid{display:none}
   .modal-head{position:sticky;top:0;z-index:2;background:#fff}
   .modal-body{padding:16px 16px 24px}
   .grid2{grid-template-columns:1fr;gap:0}
-  input,textarea{font-size:16px;padding:12px}
+  input,textarea,select{font-size:16px;padding:12px}
 
   .mobile-nav{
     position:fixed;left:10px;right:10px;bottom:10px;z-index:60;
@@ -410,6 +410,8 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #form .field-missing{background:#fff0f5;border-color:#e6a4bc;box-shadow:0 0 0 3px #f9dce7}
 #form .field-missing:focus{outline:2px solid #d98fab;outline-offset:2px}
 #form .error{background:#fff0f5;border-color:#efc1d2;color:#92445e}
+#form .field,#form .grid2{min-width:0}
+#form select{width:100%;min-width:0;max-width:100%;min-height:44px;color:var(--ink);text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -488,9 +490,9 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   <div class="modal-head"><strong id="formTitle">Новая запись</strong><button class="close" id="x">×</button></div>
   <form id="form" class="modal-body" novalidate>
     <div class="error" id="err" role="alert" aria-live="polite"></div>
-    <div class="field"><label for="full_name">ФИО *</label><input id="full_name" minlength="2" maxlength="200" required placeholder="Иванов Иван Иванович"></div>
+    <div class="field"><label for="full_name">Оператор — найдите себя в списке *</label><select id="full_name" required><option value="">Найдите себя в списке</option><option value="Гущина Валерия Анатольевна">Гущина Валерия Анатольевна</option><option value="Иони Юлия Владимировна">Иони Юлия Владимировна</option><option value="Козерожец Ирина Владимировна">Козерожец Ирина Владимировна</option><option value="Котцов Сергей Юрьевич">Котцов Сергей Юрьевич</option><option value="Мокрушин Артём Сергеевич">Мокрушин Артём Сергеевич</option><option value="Симоненко Татьяна Леонидовна">Симоненко Татьяна Леонидовна</option><option value="Сон Александра Григорьевна">Сон Александра Григорьевна</option><option value="Текшина Екатерина Владимировна">Текшина Екатерина Владимировна</option><option value="Теплоногова Мария Александровна">Теплоногова Мария Александровна</option><option value="Труфанова Эвелина Алексеевна">Труфанова Эвелина Алексеевна</option><option value="Фисенко Никита Александрович">Фисенко Никита Александрович</option><option value="Япрынцев Алексей Дмитриевич">Япрынцев Алексей Дмитриевич</option></select></div>
     <div class="grid2">
-      <div class="field"><label for="department">Подразделение / лаборатория *</label><input id="department" required maxlength="200" placeholder="Наименование подразделения"></div>
+      <div class="field"><label for="department">Подразделение / лаборатория *</label><select id="department" required><option value="">Выберите подразделение / лабораторию</option><option value="Лаборатория аналитической химии и методов разделения">Лаборатория аналитической химии и методов разделения</option><option value="Лаборатория высокочистых веществ">Лаборатория высокочистых веществ</option><option value="Лаборатория ионики функциональных материалов">Лаборатория ионики функциональных материалов</option><option value="Лаборатория квантовой химии">Лаборатория квантовой химии</option><option value="Лаборатория координационной химии переходных элементов">Лаборатория координационной химии переходных элементов</option><option value="Лаборатория координационной химии щелочных и редких металлов">Лаборатория координационной химии щелочных и редких металлов</option><option value="Лаборатория кристаллохимии и рентгеноструктурного анализа">Лаборатория кристаллохимии и рентгеноструктурного анализа</option><option value="Лаборатория магнитных материалов">Лаборатория магнитных материалов</option><option value="Лаборатория металлокомплексного катализа">Лаборатория металлокомплексного катализа</option><option value="Лаборатория нанобиоматериалов и биоэффекторов для тераностики социально-значимых заболеваний">Лаборатория нанобиоматериалов и биоэффекторов для тераностики социально-значимых заболеваний</option><option value="Лаборатория новых антибактериальных координационных соединений">Лаборатория новых антибактериальных координационных соединений</option><option value="Лаборатория пероксидных соединений и материалов на их основе">Лаборатория пероксидных соединений и материалов на их основе</option><option value="Лаборатория полупроводниковых и диэлектрических материалов">Лаборатория полупроводниковых и диэлектрических материалов</option><option value="Лаборатория проблем аналитической химии">Лаборатория проблем аналитической химии</option><option value="Лаборатория сверхкритических флюидных технологий">Лаборатория сверхкритических флюидных технологий</option><option value="Лаборатория синтеза функциональных материалов и переработки минерального сырья">Лаборатория синтеза функциональных материалов и переработки минерального сырья</option><option value="Лаборатория структуры водных растворов">Лаборатория структуры водных растворов</option><option value="Лаборатория теоретических основ химической технологии">Лаборатория теоретических основ химической технологии</option><option value="Лаборатория термического анализа и калориметрии">Лаборатория термического анализа и калориметрии</option><option value="Лаборатория ультразвуковой техники и технологии">Лаборатория ультразвуковой техники и технологии</option><option value="Лаборатория физикохимии керамических материалов">Лаборатория физикохимии керамических материалов</option><option value="Лаборатория физических методов исследования строения и термодинамики неорганических соединений">Лаборатория физических методов исследования строения и термодинамики неорганических соединений</option><option value="Лаборатория химии бора и силицидов">Лаборатория химии бора и силицидов</option><option value="Лаборатория химии и технологии экстракции">Лаборатория химии и технологии экстракции</option><option value="Лаборатория химии координационных полиэдрных соединений">Лаборатория химии координационных полиэдрных соединений</option><option value="Лаборатория химии легких элементов и кластеров">Лаборатория химии легких элементов и кластеров</option><option value="Лаборатория химии обменных кластеров">Лаборатория химии обменных кластеров</option><option value="Лаборатория химического анализа">Лаборатория химического анализа</option><option value="Магнитный центр">Магнитный центр</option><option value="Платиновый центр">Платиновый центр</option><option value="Центр коллективного пользования физическими методами исследования">Центр коллективного пользования физическими методами исследования</option><option value="Центр цвета">Центр цвета</option></select></div>
       <div class="field"><label>Контакт</label><input id="contact" placeholder="E-mail или телефон"></div>
     </div>
     <div class="field"><label>Дата *</label><input id="booking_date" type="date" required></div>
@@ -537,7 +539,13 @@ window.editBooking=async function(id){
   editingId=id;
   document.getElementById('formTitle').textContent='Редактирование записи';
   document.querySelector('#form button[type="submit"]').textContent='Сохранить изменения';
-  for(const field of ['full_name','department','contact','booking_date','start_time','end_time','sample_info','comment'])document.getElementById(field).value=b[field]||'';
+  for(const field of ['full_name','department','contact','booking_date','start_time','end_time','sample_info','comment']){
+   const el=document.getElementById(field),value=b[field]||'';
+   if(el.tagName==='SELECT' && value && ![...el.options].some(o=>o.value===value)){
+    const option=new Option(value,value);option.dataset.legacy='true';el.add(option);
+   }
+   el.value=value;
+  }
  }catch(err){alert(err.message);}
 };
 
@@ -825,6 +833,7 @@ window.showRecordsView=async function showRecordsView(){
 
 window.openDialog=function openDialog(d){
   editingId=null;
+  document.querySelectorAll('#form option[data-legacy]').forEach(option=>option.remove());
   document.querySelectorAll('#form .field-missing').forEach(el=>{el.classList.remove('field-missing');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');});
   document.getElementById('form').reset();
   document.getElementById('formTitle').textContent='Новая запись';
