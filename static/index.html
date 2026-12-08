@@ -418,6 +418,9 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #form .choice-celebrate{animation:choice-glow .8s ease-out}
 @keyframes choice-glow{0%{box-shadow:0 0 0 0 #e7c9e8;background:#f8edf7}45%{box-shadow:0 0 0 5px #e7c9e855}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){#form .choice-celebrate,.form-cat .cat-runner,.form-cat .cat-sprite{animation:none!important}}
+.records-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#exportBookings{min-height:44px}#exportBookings[hidden]{display:none}
+#exportStatus:empty{display:none}
 </style>
 </head>
 <body>
@@ -486,7 +489,7 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     </section>
 
     <section class="table-card" id="allBookingsSection">
-      <div class="table-title">Ближайшие записи</div>
+      <div class="records-heading"><div class="table-title">Все записи</div><button type="button" class="secondary" id="exportBookings" hidden>Выгрузить в Excel</button></div><p id="exportStatus" role="status" aria-live="polite"></p>
       <div id="list"></div>
     </section>
   </main>
@@ -627,7 +630,7 @@ function openDay(ds,bookingId=null){
  selectedDay=ds;
  const entries=monthBookings.filter(b=>b.booking_date===ds && (bookingId===null || b.id===bookingId));
  document.getElementById('dayTitle').textContent=new Date(ds+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- document.getElementById('dayEntries').innerHTML=entries.map(b=>`<article class="day-entry"><strong>${esc(b.start_time)}–${esc(b.end_time)}</strong><span class="person">${esc(b.full_name)}</span>${bookingCat(b)}${b.department?`<p>${esc(b.department)}</p>`:''}${b.work_format?`<p>Формат работ: ${esc(b.work_format)}</p>`:''}${b.sample_info?`<p>Образцы: ${esc(b.sample_info)}</p>`:''}${b.comment?`<p>${esc(b.comment)}</p>`:''}<div class="booking-actions">${editButton(b)||'<p class="day-empty">Изменить или удалить запись можно в браузере, где она создана. Для старых записей обратитесь к администратору.</p>'}</div></article>`).join('')||'<p class="day-empty">На этот день записей пока нет.</p>';
+ document.getElementById('dayEntries').innerHTML=entries.map(b=>`<article class="day-entry"><strong>${esc(b.start_time)}–${esc(b.end_time)}</strong><span class="person">${esc(b.full_name)}</span>${bookingCat(b)}${b.department?`<p>${esc(b.department)}</p>`:''}<p>Контакт: ${esc(b.contact)||'не указан'}</p>${b.work_format?`<p>Формат работ: ${esc(b.work_format)}</p>`:''}${b.sample_info?`<p>Образцы: ${esc(b.sample_info)}</p>`:''}${b.comment?`<p>${esc(b.comment)}</p>`:''}<div class="booking-actions">${editButton(b)||'<p class="day-empty">Изменить или удалить запись можно в браузере, где она создана. Для старых записей обратитесь к администратору.</p>'}</div></article>`).join('')||'<p class="day-empty">На этот день записей пока нет.</p>';
  const holiday=holidayFor(ds);
  if(holiday)document.getElementById('dayEntries').innerHTML=`<p class="holiday-note">✦ ${esc(holiday)}</p>`+document.getElementById('dayEntries').innerHTML;
  dayDialog.showModal();
@@ -660,8 +663,20 @@ function showSuccessToast(message){
   toastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
 }
 
+document.getElementById('exportBookings').addEventListener('click',async()=>{
+ const button=document.getElementById('exportBookings'),status=document.getElementById('exportStatus');
+ button.disabled=true;status.textContent='Готовлю Excel со всеми записями…';
+ try{
+  const response=await fetch('/api/export.xlsx',{headers:{'X-Admin-Password':adminPassword}});
+  if(!response.ok)throw new Error(response.status===401?'Неверный пароль администратора. Выйдите из админ-режима и войдите снова.':'Не удалось выгрузить записи. Попробуйте ещё раз.');
+  const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='raman-bookings.xlsx';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);status.textContent='Файл подготовлен. Проверьте загрузки браузера 🐾';
+ }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+});
 function setAdminUi(){
   const on=Boolean(adminPassword);
+  document.getElementById('exportBookings').hidden=!on;
   document.getElementById('adminBadge').style.display=on?'inline-block':'none';
   document.getElementById('adminBtn').textContent=on?'Выйти из админ-режима':'Администратор';
 }
@@ -794,12 +809,12 @@ async function renderAllBookings(scrollToToday=false){
     all.sort((a,b)=>a.booking_date.localeCompare(b.booking_date)||a.start_time.localeCompare(b.start_time));
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const hasToday=all.some(b=>b.booking_date===today);
-    const marker=`<tr id="todayRecords"><td colspan="6" style="background:var(--soft);padding:16px;font-weight:700">${hasToday?'Сегодня · '+today.split('-').reverse().join('.'):'Сегодня записей нет'}</td></tr>`;
+    const marker=`<tr id="todayRecords"><td colspan="7" style="background:var(--soft);padding:16px;font-weight:700">${hasToday?'Сегодня · '+today.split('-').reverse().join('.'):'Сегодня записей нет'}</td></tr>`;
     let markerPlaced=false;
 
     root.innerHTML=`<table>
       <thead><tr>
-        <th>Дата</th><th>Время</th><th>ФИО</th><th>Подразделение</th><th>Образцы</th><th>Комментарий</th>
+        <th>Дата</th><th>Время</th><th>ФИО</th><th>Подразделение</th><th>Контакт</th><th>Образцы</th><th>Комментарий</th>
 
       </tr></thead>
       <tbody>
@@ -811,6 +826,7 @@ async function renderAllBookings(scrollToToday=false){
           <td>${esc(b.start_time)}–${esc(b.end_time)}</td>
           <td>${esc(b.full_name)}${bookingCat(b)}${editButton(b)}</td>
           <td>${esc(b.department)||'—'}${b.work_format?`<br><small>${esc(b.work_format)}</small>`:''}</td>
+          <td>${esc(b.contact)||'не указан'}</td>
           <td>${esc(b.sample_info)||'—'}</td>
           <td>${esc(b.comment)||'—'}</td>
 
