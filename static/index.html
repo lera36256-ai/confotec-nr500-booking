@@ -412,6 +412,12 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #form .error{background:#fff0f5;border-color:#efc1d2;color:#92445e}
 #form .field,#form .grid2{min-width:0}
 #form select{width:100%;min-width:0;max-width:100%;min-height:44px;color:var(--ink);text-overflow:ellipsis}
+.form-heading{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.form-heading .form-cat{width:80px;flex:0 0 80px;height:24px;--cat-width:32px;--cat-height:24px;--cat-top:0px;margin:0}
+.form-heading .cat-runner{animation-duration:4s}
+#form .choice-celebrate{animation:choice-glow .8s ease-out}
+@keyframes choice-glow{0%{box-shadow:0 0 0 0 #e7c9e8;background:#f8edf7}45%{box-shadow:0 0 0 5px #e7c9e855}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){#form .choice-celebrate,.form-cat .cat-runner,.form-cat .cat-sprite{animation:none!important}}
 </style>
 </head>
 <body>
@@ -487,14 +493,15 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </div>
 
 <dialog id="dlg">
-  <div class="modal-head"><strong id="formTitle">Новая запись</strong><button class="close" id="x">×</button></div>
+  <div class="modal-head"><div class="form-heading"><strong id="formTitle">Новая запись</strong><span class="cat-track cat-variant-0 form-cat" aria-hidden="true"><span class="cat-runner"><span class="cat-sprite"></span></span></div><button class="close" id="x">×</button></div>
   <form id="form" class="modal-body" novalidate>
     <div class="error" id="err" role="alert" aria-live="polite"></div>
     <div class="field"><label for="full_name">Оператор — найдите себя в списке *</label><select id="full_name" required><option value="">Найдите себя в списке</option><option value="Гущина Валерия Анатольевна">Гущина Валерия Анатольевна</option><option value="Иони Юлия Владимировна">Иони Юлия Владимировна</option><option value="Козерожец Ирина Владимировна">Козерожец Ирина Владимировна</option><option value="Котцов Сергей Юрьевич">Котцов Сергей Юрьевич</option><option value="Мокрушин Артём Сергеевич">Мокрушин Артём Сергеевич</option><option value="Симоненко Татьяна Леонидовна">Симоненко Татьяна Леонидовна</option><option value="Сон Александра Григорьевна">Сон Александра Григорьевна</option><option value="Текшина Екатерина Владимировна">Текшина Екатерина Владимировна</option><option value="Теплоногова Мария Александровна">Теплоногова Мария Александровна</option><option value="Труфанова Эвелина Алексеевна">Труфанова Эвелина Алексеевна</option><option value="Фисенко Никита Александрович">Фисенко Никита Александрович</option><option value="Япрынцев Алексей Дмитриевич">Япрынцев Алексей Дмитриевич</option></select></div>
     <div class="grid2">
       <div class="field"><label for="department">Подразделение / лаборатория *</label><select id="department" required><option value="">Выберите подразделение / лабораторию</option><option value="Лаборатория аналитической химии и методов разделения">Лаборатория аналитической химии и методов разделения</option><option value="Лаборатория высокочистых веществ">Лаборатория высокочистых веществ</option><option value="Лаборатория ионики функциональных материалов">Лаборатория ионики функциональных материалов</option><option value="Лаборатория квантовой химии">Лаборатория квантовой химии</option><option value="Лаборатория координационной химии переходных элементов">Лаборатория координационной химии переходных элементов</option><option value="Лаборатория координационной химии щелочных и редких металлов">Лаборатория координационной химии щелочных и редких металлов</option><option value="Лаборатория кристаллохимии и рентгеноструктурного анализа">Лаборатория кристаллохимии и рентгеноструктурного анализа</option><option value="Лаборатория магнитных материалов">Лаборатория магнитных материалов</option><option value="Лаборатория металлокомплексного катализа">Лаборатория металлокомплексного катализа</option><option value="Лаборатория нанобиоматериалов и биоэффекторов для тераностики социально-значимых заболеваний">Лаборатория нанобиоматериалов и биоэффекторов для тераностики социально-значимых заболеваний</option><option value="Лаборатория новых антибактериальных координационных соединений">Лаборатория новых антибактериальных координационных соединений</option><option value="Лаборатория пероксидных соединений и материалов на их основе">Лаборатория пероксидных соединений и материалов на их основе</option><option value="Лаборатория полупроводниковых и диэлектрических материалов">Лаборатория полупроводниковых и диэлектрических материалов</option><option value="Лаборатория проблем аналитической химии">Лаборатория проблем аналитической химии</option><option value="Лаборатория сверхкритических флюидных технологий">Лаборатория сверхкритических флюидных технологий</option><option value="Лаборатория синтеза функциональных материалов и переработки минерального сырья">Лаборатория синтеза функциональных материалов и переработки минерального сырья</option><option value="Лаборатория структуры водных растворов">Лаборатория структуры водных растворов</option><option value="Лаборатория теоретических основ химической технологии">Лаборатория теоретических основ химической технологии</option><option value="Лаборатория термического анализа и калориметрии">Лаборатория термического анализа и калориметрии</option><option value="Лаборатория ультразвуковой техники и технологии">Лаборатория ультразвуковой техники и технологии</option><option value="Лаборатория физикохимии керамических материалов">Лаборатория физикохимии керамических материалов</option><option value="Лаборатория физических методов исследования строения и термодинамики неорганических соединений">Лаборатория физических методов исследования строения и термодинамики неорганических соединений</option><option value="Лаборатория химии бора и силицидов">Лаборатория химии бора и силицидов</option><option value="Лаборатория химии и технологии экстракции">Лаборатория химии и технологии экстракции</option><option value="Лаборатория химии координационных полиэдрных соединений">Лаборатория химии координационных полиэдрных соединений</option><option value="Лаборатория химии легких элементов и кластеров">Лаборатория химии легких элементов и кластеров</option><option value="Лаборатория химии обменных кластеров">Лаборатория химии обменных кластеров</option><option value="Лаборатория химического анализа">Лаборатория химического анализа</option><option value="Магнитный центр">Магнитный центр</option><option value="Платиновый центр">Платиновый центр</option><option value="Центр коллективного пользования физическими методами исследования">Центр коллективного пользования физическими методами исследования</option><option value="Центр цвета">Центр цвета</option></select></div>
-      <div class="field"><label>Контакт</label><input id="contact" placeholder="E-mail или телефон"></div>
+      <div class="field"><label for="contact">Контакт *</label><input id="contact" required maxlength="200" placeholder="E-mail или телефон"></div>
     </div>
+    <div class="field"><label for="work_format">Формат работ *</label><select id="work_format" required><option value="">Выберите формат работ</option><option>Грант</option><option>Договор</option><option>Государственное задание</option></select></div>
     <div class="field"><label>Дата *</label><input id="booking_date" type="date" required></div>
     <div class="grid2">
       <div class="field"><label>Начало *</label><input id="start_time" type="time" value="10:00" required></div>
@@ -539,7 +546,7 @@ window.editBooking=async function(id){
   editingId=id;
   document.getElementById('formTitle').textContent='Редактирование записи';
   document.querySelector('#form button[type="submit"]').textContent='Сохранить изменения';
-  for(const field of ['full_name','department','contact','booking_date','start_time','end_time','sample_info','comment']){
+  for(const field of ['full_name','department','contact','work_format','booking_date','start_time','end_time','sample_info','comment']){
    const el=document.getElementById(field),value=b[field]||'';
    if(el.tagName==='SELECT' && value && ![...el.options].some(o=>o.value===value)){
     const option=new Option(value,value);option.dataset.legacy='true';el.add(option);
@@ -620,7 +627,7 @@ function openDay(ds,bookingId=null){
  selectedDay=ds;
  const entries=monthBookings.filter(b=>b.booking_date===ds && (bookingId===null || b.id===bookingId));
  document.getElementById('dayTitle').textContent=new Date(ds+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- document.getElementById('dayEntries').innerHTML=entries.map(b=>`<article class="day-entry"><strong>${esc(b.start_time)}–${esc(b.end_time)}</strong><span class="person">${esc(b.full_name)}</span>${bookingCat(b)}${b.department?`<p>${esc(b.department)}</p>`:''}${b.sample_info?`<p>Образцы: ${esc(b.sample_info)}</p>`:''}${b.comment?`<p>${esc(b.comment)}</p>`:''}<div class="booking-actions">${editButton(b)||'<p class="day-empty">Изменить или удалить запись можно в браузере, где она создана. Для старых записей обратитесь к администратору.</p>'}</div></article>`).join('')||'<p class="day-empty">На этот день записей пока нет.</p>';
+ document.getElementById('dayEntries').innerHTML=entries.map(b=>`<article class="day-entry"><strong>${esc(b.start_time)}–${esc(b.end_time)}</strong><span class="person">${esc(b.full_name)}</span>${bookingCat(b)}${b.department?`<p>${esc(b.department)}</p>`:''}${b.work_format?`<p>Формат работ: ${esc(b.work_format)}</p>`:''}${b.sample_info?`<p>Образцы: ${esc(b.sample_info)}</p>`:''}${b.comment?`<p>${esc(b.comment)}</p>`:''}<div class="booking-actions">${editButton(b)||'<p class="day-empty">Изменить или удалить запись можно в браузере, где она создана. Для старых записей обратитесь к администратору.</p>'}</div></article>`).join('')||'<p class="day-empty">На этот день записей пока нет.</p>';
  const holiday=holidayFor(ds);
  if(holiday)document.getElementById('dayEntries').innerHTML=`<p class="holiday-note">✦ ${esc(holiday)}</p>`+document.getElementById('dayEntries').innerHTML;
  dayDialog.showModal();
@@ -803,7 +810,7 @@ async function renderAllBookings(scrollToToday=false){
           <td>${esc(b.booking_date.split('-').reverse().join('.'))}</td>
           <td>${esc(b.start_time)}–${esc(b.end_time)}</td>
           <td>${esc(b.full_name)}${bookingCat(b)}${editButton(b)}</td>
-          <td>${esc(b.department)||'—'}</td>
+          <td>${esc(b.department)||'—'}${b.work_format?`<br><small>${esc(b.work_format)}</small>`:''}</td>
           <td>${esc(b.sample_info)||'—'}</td>
           <td>${esc(b.comment)||'—'}</td>
 
@@ -882,6 +889,14 @@ window.deleteBooking=async function(id){
 };
 function openDayAfterDelete(){dayDialog.close();openDay(selectedDay);}
 
+['full_name','department'].forEach(id=>{
+ const select=document.getElementById(id);
+ select.addEventListener('change',()=>{
+  select.classList.remove('choice-celebrate');
+  if(select.value){void select.offsetWidth;select.classList.add('choice-celebrate');}
+ });
+ select.addEventListener('animationend',()=>select.classList.remove('choice-celebrate'));
+});
 document.querySelectorAll('#form [required]').forEach(el=>el.addEventListener('input',()=>{
  if(el.value.trim() && el.checkValidity()){
   el.classList.remove('field-missing');el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
@@ -909,7 +924,7 @@ document.getElementById('form').addEventListener('submit' ,async e=>{
  const err=document.getElementById('err');err.style.display='none';
  const id=editingId;
  const data={};
- ['full_name','department','contact','booking_date','start_time','end_time','sample_info','comment'].forEach(field=>data[field]=document.getElementById(field).value);
+ ['full_name','department','contact','work_format','booking_date','start_time','end_time','sample_info','comment'].forEach(field=>data[field]=document.getElementById(field).value);
  try{
   const result=await fetchJson(id?`/api/bookings/${id}`:'/api/bookings',{
    method:id?'PUT':'POST',headers:{'Content-Type':'application/json',...(id?editorHeaders(id):{})},body:JSON.stringify(data)
