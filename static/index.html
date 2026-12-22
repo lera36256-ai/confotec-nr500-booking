@@ -421,6 +421,21 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .records-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #exportBookings{min-height:44px}#exportBookings[hidden]{display:none}
 #exportStatus:empty{display:none}
+.celebration{position:fixed;inset:15% 16px auto;z-index:10000;max-width:680px;margin:auto;padding:23px 26px;border-radius:26px;background:rgba(255,250,255,.96);border:1px solid #e6d9f2;box-shadow:0 12px 55px #4c386c25;display:flex;align-items:center;gap:18px;pointer-events:none;animation:celebration-enter .55s ease-out}
+.celebration[hidden]{display:none}.celebration-text{font-size:clamp(18px,3vw,29px);font-weight:800;line-height:1.45;color:#665184;overflow-wrap:anywhere}
+.celebration.arrival.winter{background:rgba(39,36,72,.94);border:2px dotted #e7d89f;box-shadow:0 0 25px #cfc0ef70}
+.celebration.arrival.winter .celebration-text{color:#fff3dc;text-shadow:0 0 7px #f4c9ff,0 0 18px #bc8eff;animation:neon-breathe 1.8s ease-in-out infinite alternate}
+.celebration-lights{display:none;position:absolute;inset:7px 15px auto;justify-content:space-around}.winter .celebration-lights{display:flex}.celebration-lights i{width:7px;height:9px;border-radius:50%;background:#edb8d1;box-shadow:0 0 8px #edb8d1;animation:neon-breathe 1.6s ease-in-out infinite alternate}.celebration-lights i:nth-child(even){background:#b1e4df;animation-delay:.8s}
+.celebration-cat{position:relative;display:block;flex:0 0 64px;width:64px;height:48px;--cat-width:64px;--cat-height:48px;--cat-top:0px;animation:cat-deliver .7s ease-out}.celebration-cat .cat-sprite{width:64px;height:48px}
+.santa-hat{display:none;position:absolute;width:0;height:0;border-left:13px solid transparent;border-right:9px solid transparent;border-bottom:23px solid #c7748b;left:13px;top:-14px;transform:rotate(-15deg)}.winter .santa-hat{display:block}.santa-hat:after{content:'';position:absolute;left:-14px;top:18px;width:26px;height:7px;border-radius:5px;background:#fff9f5}.santa-hat:before{content:'';position:absolute;top:-3px;left:-4px;width:8px;height:8px;background:#fff9f5;border-radius:50%}
+#celebrationParticles{position:fixed;inset:0;pointer-events:none;z-index:10001;overflow:hidden}.celebration-particle{position:absolute;font-size:23px;opacity:0;animation:celebration-burst 1.4s ease-out forwards}
+@keyframes celebration-burst{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.8)}}
+@keyframes celebration-enter{from{opacity:0;transform:translateY(-15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cat-deliver{from{transform:translateX(-35px)}to{transform:translateX(0)}}
+@keyframes neon-breathe{from{opacity:.72}to{opacity:1}}
+@media(max-width:600px){.celebration{inset:12% 12px auto;padding:24px 16px 18px;gap:12px}.celebration-text{font-size:17px}.celebration-cat{flex-basis:48px;transform:scale(.75);transform-origin:left center;margin-right:-12px}}
+@media(prefers-reduced-motion:reduce){.celebration,.celebration *{animation:none!important}.celebration-particle{display:none}}
+
 </style>
 </head>
 <body>
@@ -520,6 +535,8 @@ button.booking:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
  <div class="modal-head"><strong id="dayTitle"></strong><button type="button" class="close" id="dayClose" aria-label="Закрыть">×</button></div>
  <div class="modal-body"><div id="dayEntries"></div><div class="modal-actions"><button type="button" class="primary" id="dayNew">Новая запись</button></div></div>
 </dialog>
+<div id="celebration" class="celebration" role="status" aria-live="polite" hidden><span class="celebration-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="celebration-cat cat-variant-0" aria-hidden="true"><span class="cat-sprite"></span><span class="santa-hat"></span></span><span class="celebration-text"></span></div>
+<div id="celebrationParticles" aria-hidden="true"></div>
 <script>
 
 const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -655,6 +672,8 @@ const SUCCESS_MESSAGES=[
 ];
 
 function showSuccessToast(message){
+  const celebration=celebrationFor();
+  if(!message && celebration){showCelebration(celebration);return;}
   const toast=document.getElementById('successToast');
   if(!toast)return;
   toast.textContent=message||SUCCESS_MESSAGES[Math.floor(Math.random()*SUCCESS_MESSAGES.length)];
@@ -985,6 +1004,63 @@ if(/^\d+$/.test(incomingEdit.get('edit')||'') && incomingEdit.get('key')){
  editBooking(id);
 }
 
+// Celebrations follow the real Moscow date, not the viewed calendar month.
+function celebrationFor(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ const year=Number(v.year),month=Number(v.month),day=Number(v.day);
+ if(month===12 && day>=20)return {key:'newyear-'+(year+1),winter:true,long:true,title:`С наступающим ${year+1} годом!`,symbols:['✦','❄','✧'],wishes:[`Счастья в новом ${year+1} году и ярких научных открытий!`,`Пусть новый год принесёт красивые спектры, удачные эксперименты и время для отдыха!`]};
+ if(month===1)return {key:'january-'+year,winter:true,long:false,title:day<=7?`С ${year} годом и Рождеством!`:`С наступившим ${year} годом!`,symbols:['❄','✦','✧'],wishes:[`Счастья в ${year} году! Пусть сигналы будут сильными, а шум — слабым.`,...(day<=7?['С Новым годом и Рождеством! Тепла, вдохновения и красивых научных результатов!']:[]),`Пусть ${year} год радует открытиями, воспроизводимыми результатами и добрыми людьми рядом!`]};
+ const holidays=[
+ [2,8,'science','С Днём российской науки!',['⚛','✦','✧'],'Вдохновения, смелых гипотез и экспериментов, которые всё проясняют!'],
+ [2,23,'feb23','С Днём защитника Отечества!',['★','✦','✧'],'Мира, благополучия и уверенного движения к научным целям!'],
+ [3,8,'march8','С Международным женским днём!',['🌸','🌷','❀'],'С Международным женским днём! Весеннего вдохновения, радости и красивых научных открытий!'],
+ [5,1,'may1','С Праздником Весны и Труда!',['❀','🌿','✦'],'Пусть труд приносит радость, эксперименты — результаты, а отдых — новые силы!'],
+ [5,9,'may9','С Днём Победы!',['✦','★','✧'],'Мира, добра и благополучия. Пусть научная работа служит созиданию.'],
+ [6,12,'june12','С Днём России!',['✦','★','✧'],'Вдохновения, плодотворного сотрудничества и новых научных достижений!'],
+ [11,4,'nov4','С Днём народного единства!',['✦','❧','✧'],'Хорошей команды рядом и открытий, которые рождаются в совместной работе!']
+ ];
+ const today=Date.UTC(year,month-1,day);
+ for(const [m,d,key,title,symbols,wish] of holidays){
+  const remaining=(Date.UTC(year,m-1,d)-today)/86400000;
+  if(remaining>=0 && remaining<=2)return {key:key+'-'+year,winter:false,long:false,title,symbols,wishes:[wish]};
+ }
+ return null;
+}
+let celebrationTimer,particleTimer;
+function celebrationBurst(event){
+ const layer=document.getElementById('celebrationParticles');layer.replaceChildren();clearTimeout(particleTimer);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const count=innerWidth<600?24:42;
+ for(let i=0;i<count;i++){
+  const p=document.createElement('span');p.className='celebration-particle';
+  p.textContent=event.symbols[i%event.symbols.length];
+  const angle=Math.random()*Math.PI*2,radius=70+Math.random()*Math.min(innerWidth*.45,360);
+  p.style.setProperty('--dx',Math.cos(angle)*radius+'px');p.style.setProperty('--dy',Math.sin(angle)*radius+'px');
+  p.style.setProperty('--spin',(Math.random()*240-120)+'deg');p.style.left=(25+Math.random()*50)+'%';p.style.top=(22+Math.random()*30)+'%';
+  p.style.color=['#dab5e9','#b7d8f4','#eac3ce','#efdc9c'][i%4];p.style.animationDelay=(Math.random()*.25)+'s';layer.appendChild(p);
+ }
+ particleTimer=setTimeout(()=>layer.replaceChildren(),1900);
+}
+function showCelebration(event,arrival=false){
+ const panel=document.getElementById('celebration');clearTimeout(celebrationTimer);
+ panel.className='celebration '+(event.winter?'winter ':'')+(arrival?'arrival':'booking-greeting');
+ const text=arrival?event.title:event.wishes[Math.floor(Math.random()*event.wishes.length)];
+ panel.querySelector('.celebration-text').textContent=arrival?text:'Запись сохранена 🐾 '+text;
+ panel.hidden=false;
+ if(!arrival)celebrationBurst(event);
+ const duration=arrival?(event.long?4200:2200):3800;
+ celebrationTimer=setTimeout(()=>{panel.hidden=true;if(arrival)celebrationBurst(event);},duration);
+}
+function greetHolidayArrival(){
+ const event=celebrationFor();if(!event)return;
+ // A brief greeting once per tab session, not on every refresh.
+ const key='celebration-seen-'+event.key;
+ try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch(_){}
+ showCelebration(event,true);
+}
+
+greetHolidayArrival();
 </script>
 
 <nav class="mobile-nav" id="mobileNav" aria-label="Главное меню">
